@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaporRusak - Laporan Kerusakan Barang</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1D9E75;
+            --primary-hover: #168260;
+            --bg-color: #F0F2F5;
+            --text-main: #333333;
+            --text-light: #666666;
+            --card-bg: #FFFFFF;
+            --border-color: #E0E0E0;
+            --error-color: #D32F2F;
+            --success-color: #388E3C;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .btn-primary:disabled {
+            background-color: #A5D6C5;
+            cursor: not-allowed;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #E2E5E9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background-color: #E8F5E9;
+            color: var(--success-color);
+        }
+
+        .status-error {
+            background-color: #FFEBEE;
+            color: var(--error-color);
+        }
+
+        .status-loading {
+            background-color: #FFF8E1;
+            color: #F57F17;
+        }
+
+        .video-container {
+            width: 100%;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+            background: #000;
+            margin-bottom: 12px;
+        }
+
+        #camera-preview {
+            width: 100%;
+            display: block;
+        }
+
+        #photo-result {
+            width: 100%;
+            border-radius: 8px;
+            display: none;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .camera-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .gps-status {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        
+        .gps-value {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            display: none;
+        }
+
+        .spinner.dark {
+            border: 3px solid rgba(29, 158, 117, 0.2);
+            border-top-color: var(--primary);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Overlay Loading */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .overlay-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(29, 158, 117, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 15px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            max-width: 90%;
+            width: max-content;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-success { background-color: var(--success-color); }
+        .toast-error { background-color: var(--error-color); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>LaporRusak</h1>
+            <p>Sistem Pelaporan Kerusakan Barang & Fasilitas</p>
+        </div>
+
+        <div class="card" id="ruangan-error-card" style="display: none; text-align: center;">
+            <p style="color: var(--error-color); margin-bottom: 12px;" id="ruangan-error-text">Gagal memuat daftar ruangan.</p>
+            <button class="btn btn-secondary" onclick="loadRuangan()" style="width: auto; padding: 8px 16px;">Coba Lagi</button>
+        </div>
+
+        <form id="laporan-form">
+            <div class="card">
+                <div class="card-title">📝 Data Laporan</div>
+                
+                <div class="form-group">
+                    <label for="pelapor">Nama Pelapor *</label>
+                    <input type="text" id="pelapor" class="form-control" placeholder="Masukkan nama Anda" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ruangan">Ruangan / Lokasi *</label>
+                    <div style="position: relative;">
+                        <select id="ruangan" class="form-control" required disabled>
+                            <option value="">Memuat ruangan...</option>
+                        </select>
+                        <div id="ruangan-spinner" class="spinner dark" style="position: absolute; right: 10px; top: 10px; display: block;"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="jenisKerusakan">Jenis Kerusakan *</label>
+                    <select id="jenisKerusakan" class="form-control" required>
+                        <option value="">Pilih jenis kerusakan</option>
+                        <option value="Listrik">Listrik</option>
+                        <option value="Air/Plumbing">Air/Plumbing</option>
+                        <option value="Pintu/Jendela">Pintu/Jendela</option>
+                        <option value="Lantai/Dinding">Lantai/Dinding</option>
+                        <option value="Furnitur">Furnitur</option>
+                        <option value="AC/Kipas">AC/Kipas</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi Kerusakan *</label>
+                    <textarea id="deskripsi" class="form-control" placeholder="Jelaskan detail kerusakan yang terjadi (min. 10 karakter)" minlength="10" required></textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📸 Bukti Foto</div>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Wajib melampirkan foto kerusakan.</p>
+                
+                <div class="video-container" id="video-container">
+                    <video id="camera-preview" autoplay playsinline></video>
+                </div>
+                
+                <img id="photo-result" alt="Preview Foto">
+                
+                <div class="camera-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-open-camera">Buka Kamera</button>
+                    <button type="button" class="btn btn-primary hidden" id="btn-capture">Ambil Foto</button>
+                    <button type="button" class="btn btn-secondary hidden" id="btn-retake">Foto Ulang</button>
+                </div>
+                <div id="camera-error" class="hidden" style="color: var(--error-color); font-size: 13px; margin-top: 10px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📍 Lokasi Terkini</div>
+                <div id="gps-status" class="status-badge status-loading">Mendeteksi lokasi...</div>
+                <div id="gps-value" class="gps-value">Koordinat belum tersedia</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-submit" disabled>
+                <div class="spinner" id="submit-spinner"></div>
+                Kirim Laporan
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="overlay-spinner"></div>
+        <div style="color: var(--primary); font-weight: 600;">Mengirim Laporan...</div>
+        <div style="font-size: 13px; color: var(--text-light); margin-top: 8px;">Mohon tunggu, jangan tutup halaman ini</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ================= KONFIGURASI =================
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydRWZMNR23P5ORRTzkaovKIvEj1Om24ignKz_8dkFJxH5nnyNONfl981OJjUoDcG4O/exec";
+        
+        // ================= STATE =======================
+        let capturedPhotoBase64 = null;
+        let currentLatitude = null;
+        let currentLongitude = null;
+        let mediaStream = null;
+
+        // ================= INIT ========================
+        document.addEventListener('DOMContentLoaded', () => {
+            if (APPS_SCRIPT_URL.includes("GANTI")) {
+                alert("Peringatan Sistem: APPS_SCRIPT_URL belum diisi. Aplikasi tidak akan bisa mengirim atau mengambil data.");
+                return;
+            }
+
+            loadRuangan();
+            initLocation();
+            setupFormValidation();
+        });
+
+        // ================= FETCH DATA RUANGAN ==========
+        async function loadRuangan() {
+            const selectRuangan = document.getElementById('ruangan');
+            const spinner = document.getElementById('ruangan-spinner');
+            const errorCard = document.getElementById('ruangan-error-card');
+            
+            selectRuangan.disabled = true;
+            spinner.style.display = 'block';
+            selectRuangan.innerHTML = '<option value="">Memuat ruangan...</option>';
+            errorCard.style.display = 'none';
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "getRuangan" })
+                });
+
+                if (!response.ok) throw new Error("Network response was not ok");
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    selectRuangan.innerHTML = '<option value="">Pilih ruangan/lokasi</option>';
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(ruangan => {
+                            const opt = document.createElement('option');
+                            opt.value = ruangan;
+                            opt.textContent = ruangan;
+                            selectRuangan.appendChild(opt);
+                        });
+                    } else {
+                        selectRuangan.innerHTML = '<option value="">(Belum ada data ruangan)</option>';
+                    }
+                    selectRuangan.disabled = false;
+                } else {
+                    throw new Error(data.error || "Gagal mengambil data ruangan");
+                }
+            } catch (err) {
+                console.error("Error loadRuangan:", err);
+                selectRuangan.innerHTML = '<option value="">Gagal memuat data</option>';
+                document.getElementById('ruangan-error-text').textContent = "Gagal memuat ruangan: " + err.message;
+                errorCard.style.display = 'block';
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+
+        // ================= LOKASI (GPS) ================
+        function initLocation() {
+            const statusEl = document.getElementById('gps-status');
+            const valueEl = document.getElementById('gps-value');
+
+            if (!navigator.geolocation) {
+                statusEl.className = 'status-badge status-error';
+                statusEl.textContent = 'GPS tidak didukung browser ini';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLatitude = position.coords.latitude;
+                    currentLongitude = position.coords.longitude;
+                    
+                    statusEl.className = 'status-badge status-success';
+                    statusEl.textContent = 'Lokasi terdeteksi ✓';
+                    valueEl.textContent = `${currentLatitude.toFixed(6)}, ${currentLongitude.toFixed(6)}`;
+                },
+                (error) => {
+                    let errorMessage = 'Gagal mendeteksi lokasi';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED: errorMessage = "Izin lokasi ditolak pengguna"; break;
+                        case error.POSITION_UNAVAILABLE: errorMessage = "Informasi lokasi tidak tersedia"; break;
+                        case error.TIMEOUT: errorMessage = "Request lokasi timeout"; break;
+                    }
+                    statusEl.className = 'status-badge status-error';
+                    statusEl.textContent = errorMessage;
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        // ================= KAMERA ======================
+        const video = document.getElementById('camera-preview');
+        const videoContainer = document.getElementById('video-container');
+        const imgResult = document.getElementById('photo-result');
+        const btnOpenCam = document.getElementById('btn-open-camera');
+        const btnCapture = document.getElementById('btn-capture');
+        const btnRetake = document.getElementById('btn-retake');
+        const cameraError = document.getElementById('camera-error');
+
+        btnOpenCam.addEventListener('click', async () => {
+            cameraError.classList.add('hidden');
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                
+                video.srcObject = mediaStream;
+                videoContainer.style.display = 'block';
+                btnOpenCam.classList.add('hidden');
+                btnCapture.classList.remove('hidden');
+                imgResult.style.display = 'none';
+            } catch (err) {
+                console.error("Camera error:", err);
+                cameraError.classList.remove('hidden');
+                if (err.name === 'NotAllowedError') {
+                    cameraError.textContent = "Akses kamera ditolak. Izinkan akses kamera di browser Anda.";
+                } else if (err.name === 'NotFoundError') {
+                    cameraError.textContent = "Kamera tidak ditemukan di perangkat ini.";
+                } else {
+                    cameraError.textContent = "Error membuka kamera: " + err.message;
+                }
+            }
+        });
+
+        btnCapture.addEventListener('click', () => {
+            if (!mediaStream) return;
+
+            // Buat canvas dan resize maks 800x600
+            const canvas = document.createElement('canvas');
+            const targetWidth = 800;
+            const targetHeight = 600;
+            
+            // Hitung rasio asli
+            let width = video.videoWidth;
+            let height = video.videoHeight;
+            
+            if (width > height) {
+                if (width > targetWidth) {
+                    height = Math.round((height * targetWidth) / width);
+                    width = targetWidth;
+                }
+            } else {
+                if (height > targetHeight) {
+                    width = Math.round((width * targetHeight) / height);
+                    height = targetHeight;
+                }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, width, height);
+
+            // Convert to base64 jpeg quality 0.8
+            capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+            
+            // Tampilkan foto
+            imgResult.src = capturedPhotoBase64;
+            imgResult.style.display = 'block';
+            videoContainer.style.display = 'none';
+            
+            // Stop stream
+            mediaStream.getTracks().forEach(track => track.stop());
+            
+            // Update buttons
+            btnCapture.classList.add('hidden');
+            btnRetake.classList.remove('hidden');
+            
+            checkFormValidity();
+        });
+
+        btnRetake.addEventListener('click', () => {
+            capturedPhotoBase64 = null;
+            btnRetake.classList.add('hidden');
+            btnOpenCam.click(); // Langsung buka kamera lagi
+            checkFormValidity();
+        });
+
+        // ================= FORM VALIDATION =============
+        const form = document.getElementById('laporan-form');
+        const btnSubmit = document.getElementById('btn-submit');
+        const inputs = [
+            document.getElementById('pelapor'),
+            document.getElementById('ruangan'),
+            document.getElementById('jenisKerusakan'),
+            document.getElementById('deskripsi')
+        ];
+
+        function checkFormValidity() {
+            let isValid = true;
+            inputs.forEach(input => {
+                if (!input.checkValidity()) isValid = false;
+            });
+            
+            const deskripsi = document.getElementById('deskripsi').value;
+            if (deskripsi.length < 10) isValid = false;
+
+            if (!capturedPhotoBase64) isValid = false;
+
+            btnSubmit.disabled = !isValid;
+        }
+
+        function setupFormValidation() {
+            inputs.forEach(input => {
+                input.addEventListener('input', checkFormValidity);
+                input.addEventListener('change', checkFormValidity);
+            });
+        }
+
+        // ================= SUBMIT DATA =================
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!capturedPhotoBase64) {
+                showToast("Bukti foto wajib dilampirkan", "error");
+                return;
+            }
+
+            const pelapor = document.getElementById('pelapor').value.trim();
+            const ruangan = document.getElementById('ruangan').value;
+            const jenisKerusakan = document.getElementById('jenisKerusakan').value;
+            const deskripsi = document.getElementById('deskripsi').value.trim();
+
+            const submitSpinner = document.getElementById('submit-spinner');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            
+            // UI Loading state
+            btnSubmit.disabled = true;
+            submitSpinner.style.display = 'block';
+            loadingOverlay.style.display = 'flex';
+
+            // Clean base64 sebelum kirim
+            const base64Clean = capturedPhotoBase64.replace(/^data:image\/\w+;base64,/, "");
+
+            const payload = {
+                action: "simpanLaporan",
+                pelapor: pelapor,
+                ruangan: ruangan,
+                jenisKerusakan: jenisKerusakan,
+                deskripsi: deskripsi,
+                fotoBase64: base64Clean,
+                latitude: currentLatitude,
+                longitude: currentLongitude
+            };
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error("HTTP Error " + response.status);
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(`Sip! Laporan dari ${data.pelapor} (${data.ruangan}) berhasi dikirim.`, "success");
+                    resetForm();
+                } else {
+                    throw new Error(data.error || "Gagal menyimpan laporan");
+                }
+            } catch (err) {
+                console.error("Submit Error:", err);
+                showToast("Gagal mengirim laporan: " + err.message, "error");
+            } finally {
+                btnSubmit.disabled = false;
+                submitSpinner.style.display = 'none';
+                loadingOverlay.style.display = 'none';
+                checkFormValidity();
+            }
+        });
+
+        function resetForm() {
+            form.reset();
+            capturedPhotoBase64 = null;
+            imgResult.style.display = 'none';
+            imgResult.src = "";
+            btnRetake.classList.add('hidden');
+            btnCapture.classList.add('hidden');
+            btnOpenCam.classList.remove('hidden');
+            checkFormValidity();
+        }
+
+        // ================= TOAST UTILS =================
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show';
+            
+            if (type === 'success') toast.classList.add('toast-success');
+            if (type === 'error') toast.classList.add('toast-error');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+    </script>
+</body>
+</html>
